@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last Letter — December 31, 2026</title>
+<meta name="theme-color" content="#14100d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--night:#14100d;--brown:#2b2018;--cream:#efe4cc;--gold:#b89a62;--ink:#33251a;--serif:"Cormorant Garamond",Garamond,Georgia,serif;--hand:Caveat,"Segoe Script",cursive;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--cream);font:1.2rem/1.75 var(--serif);min-height:100vh;overflow-x:hidden}
+body.locked{overflow:hidden;height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 55% at 50% 22%,rgba(184,154,98,.17),transparent 70%),radial-gradient(ellipse at 50% 120%,var(--brown),transparent 65%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+#opening{display:none;position:fixed;inset:0;z-index:20;place-content:center;justify-items:center;text-align:center;padding:2rem;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#32251a,var(--night) 70%);transition:opacity 1.2s,visibility 1.2s}
+.js #opening{display:grid}
+#opening.gone{opacity:0;visibility:hidden}
+#opening>*{animation:rise 1.8s both}
+h1{font-weight:400;font-size:clamp(2.4rem,11vw,5rem);letter-spacing:.12em;line-height:1.15}
+#opening .date{color:var(--gold);font-style:italic;margin-top:.6rem;animation-delay:.5s}
+.quote{font:500 1.55rem/1.4 var(--hand);max-width:22ch;margin:2.2rem 0;animation-delay:1s}
+.open{background:none;border:1px solid var(--gold);border-radius:2px;padding:.7rem 2.2rem;transition:background .4s,color .4s;animation-delay:1.5s!important}
+.open:hover{background:var(--gold);color:var(--night)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+main{position:relative;max-width:44rem;margin:auto;padding:0 1rem}
+.intro{text-align:center;padding:12vh 0 3rem}
+.time{font:500 1.5rem var(--hand);color:var(--gold)}
+.player{margin:1.5rem auto 0;max-width:26rem;border:1px solid rgba(184,154,98,.35);border-radius:4px;padding:1rem;background:rgba(43,32,24,.55);text-align:left}
+.row{display:flex;align-items:center;gap:1rem}
+.play{flex:none;width:3rem;height:3rem;border-radius:50%;border:1px solid var(--gold);background:none;display:grid;place-items:center;transition:background .3s,color .3s}
+.play:hover{background:var(--gold);color:var(--night)}
+svg{width:1.1rem;height:1.1rem;fill:currentColor}
+.player p{line-height:1.3}
+.player small{display:block;color:var(--gold);font-size:.95rem;font-style:italic}
+input[type=range]{width:100%;margin-top:.8rem;accent-color:var(--gold);height:1.4rem}
+.times{display:flex;justify-content:space-between;font-size:.95rem;font-variant-numeric:tabular-nums}
+#error{color:#f0c9a0;font-size:1rem;line-height:1.4}
+
+.paper{color:var(--ink);background:repeating-linear-gradient(0deg,transparent 0 33px,rgba(90,62,35,.07) 33px 34px),radial-gradient(ellipse at 40% 10%,#f8f0dc,#eadcbc 85%,#dbc79f);padding:3rem clamp(1.4rem,7vw,4.5rem);border-radius:3px;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 60px rgba(120,85,45,.2);font-size:1.3rem}
+.paper p{margin-bottom:1.35rem}
+.paper .hand{font:500 2rem/1.3 var(--hand)}
+.paper .sign{text-align:right;margin:2.5rem 0 0}
+.js .reveal{opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s}
+.js .reveal.seen{opacity:1;transform:none}
+
+.closing{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5rem 0}
+.closing blockquote{font-style:italic;font-size:clamp(1.5rem,5vw,2rem);line-height:1.5;max-width:24ch}
+.closing blockquote p+p{margin-top:1.5rem}
+.closing .end{margin-top:5rem;color:var(--gold)}
+.closing .end span{display:block;font:500 1.8rem var(--hand);color:var(--cream);margin-top:1rem}
+
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0);z-index:30}
+.float{position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:30;background:rgba(20,16,13,.9);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.float.on{opacity:1;visibility:visible}
+#mini{left:1rem}
+#top{right:1rem}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *{animation:none!important;transition:none!important}
+ .js .reveal{opacity:1;transform:none}
+ canvas{display:none}
+}
+</style>
+<script>document.documentElement.className="js"</script>
+</head>
+<body>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div id="progress" aria-hidden="true"></div>
+
+<section id="opening" aria-label="Opening">
+ <h1>THE LAST LETTER</h1>
+ <p class="date">December 31, 2026</p>
+ <p class="quote">"Some words take longer to say. Some memories take longer to leave."</p>
+ <button class="open" id="openBtn" type="button">Open the letter</button>
+</section>
+
+<main id="main">
+ <header class="intro">
+  <p class="time">December 31, 2026, 11:59 PM</p>
+  <div class="player" id="player">
+   <div class="row">
+    <button class="play" type="button" aria-label="Play song"></button>
+    <p>A song for the last night<small>"happynewyear.mp3"</small></p>
+   </div>
+   <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek through the song" disabled>
+   <div class="times"><span id="now">0:00</span><span id="total">--:--</span></div>
+   <p id="error" role="alert" hidden>The song couldn’t be loaded. The letter is still here to read; press play to try again.</p>
+  </div>
+  <audio id="song" src="./happynewyear.mp3" preload="metadata"></audio>
+ </header>
+
+ <article class="paper" id="letter" tabindex="-1">
+  <p class="hand">To Andria,</p>
+  <p>I don't really know what we are anymore. I don't even know whether there's still an "us" somewhere between all this silence, or whether I'm simply holding onto something that has already ended.</p>
+  <p>But regardless of what we are now, I wanted to write this.</p>
+  <p>I tried my best to understand you, even during the moments when I couldn't understand what was going through your mind. I knew there were parts of you that perhaps nobody else took the time to understand. I never claimed to know everything about you, but I wanted to be someone who would try, even when you couldn't find the words to explain yourself.</p>
+  <p>I hope you knew that I was trying, too.</p>
+  <p>I remember the little things. Things that might seem ordinary to everyone else but somehow became special because they involved you. Sometimes, something as simple as a familiar word, a certain moment, or a random little detail reminds me of you. It's strange how the smallest things can bring back someone who once occupied such a big part of your days.</p>
+  <p>I still remember how I used to be shy, how you encouraged me to change, and how I slowly learned to become more comfortable being myself around you. I remember the efforts we made, the words you told me, and the moments when I genuinely believed we were building something that would last.</p>
+  <p>I still remember you saying, "I'm so grateful to have you."</p>
+  <p>I don't know if those words still mean the same thing to you, but they meant something to me. They still do.</p>
+  <p>Maybe I wasn't perfect. Maybe there were times when my actions or words failed to express what I truly meant. I know I had my shortcomings, and I'm not going to pretend otherwise. But I hope you never doubt that I genuinely tried to love you in the best way I knew how.</p>
+  <p>I don't know what happened to the person I used to talk to, the person I shared my days with, or the future I once quietly imagined with you.</p>
+  <p>I won't pretend that everything is easy to leave behind. Some memories stay longer than we expect, and some people leave little reminders of themselves in places they probably never realized.</p>
+  <p>But I don't want to turn those memories into reasons to blame you.</p>
+  <p>If there's one thing I wish you knew, it's that I never wanted to make understanding you feel like a burden. I simply wanted to be someone who would make the effort, even on the days when things weren't easy.</p>
+  <p>And perhaps that's enough for me to say now.</p>
+  <p>I don't know whether our paths will ever cross again, whether we'll become strangers, or whether someday we'll be able to look back at everything without feeling the weight of it.</p>
+  <p>Whatever happens, I'm thankful that I got to know you.</p>
+  <p>You were once someone I was genuinely happy to call mine. And even if I don't know what to call us anymore, I won't deny that what we shared mattered to me.</p>
+  <p>This isn't a request for an answer. It's not an attempt to change your mind.</p>
+  <p>It's simply me putting into words the things I couldn't properly say.</p>
+  <p>Thank you for the memories, the lessons, the laughter, and even the moments that taught me things about myself.</p>
+  <p>I hope life treats you kindly. I hope you find happiness in the things you choose, and I hope you never lose the parts of yourself that make you who you are.</p>
+  <p>I tried, Andria. I really did.</p>
+  <p>And for everything that once was, thank you.</p>
+  <p class="hand sign">— Carl</p>
+ </article>
+
+ <section class="closing" aria-label="Closing">
+  <blockquote class="reveal">
+   <p>"Some chapters don't end with answers.</p>
+   <p>Some end with words we finally find the courage to write."</p>
+  </blockquote>
+  <div class="end reveal">
+   <p>December 31, 2026</p>
+   <p>The Last Letter.</p>
+   <span>— Carl</span>
+  </div>
+ </section>
+</main>
+
+<button class="play float" id="mini" type="button" aria-label="Play song"></button>
+<button class="play float" id="top" type="button" aria-label="Return to the beginning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-7 7 1.6 1.6L11 8.2V20h2V8.2l4.4 4.4L19 11z"/></svg></button>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var song=$("song"),seek=$("seek"),opening=$("opening"),main=$("main"),mini=$("mini");
+var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var buttons=[document.querySelector("#player .play"),mini];
+var opened=false,playerSeen=true,seeking=false,failed=false;
+
+/* opening */
+document.body.classList.add("locked");
+main.inert=true;
+$("openBtn").onclick=function(){
+  opened=true;
+  opening.classList.add("gone");
+  document.body.classList.remove("locked");
+  main.inert=false;
+  scrollTo(0,0);
+  $("letter").focus({preventScroll:true});
+  reveal();
+  update();
+};
+
+/* paragraph reveal */
+document.querySelectorAll("#letter p").forEach(function(p){p.classList.add("reveal")});
+function reveal(){
+  var items=document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){items.forEach(function(e){e.classList.add("seen")});return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add("seen");io.unobserve(en.target)}
+    });
+  },{rootMargin:"0px 0px -5% 0px"});
+  items.forEach(function(e){io.observe(e)});
+}
+
+/* music */
+var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+var PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+function icons(){
+  buttons.forEach(function(b){
+    b.innerHTML=song.paused?PLAY:PAUSE;
+    b.setAttribute("aria-label",song.paused?"Play song":"Pause song");
+  });
+}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function fail(){failed=true;$("error").hidden=false;seek.disabled=true;icons()}
+function ready(){
+  if(!isFinite(song.duration)||!song.duration)return;
+  failed=false;$("error").hidden=true;seek.disabled=false;
+  $("total").textContent=fmt(song.duration);
+}
+buttons.forEach(function(b){
+  b.onclick=function(){
+    if(failed){failed=false;$("error").hidden=true;song.load()}
+    if(song.paused){
+      var p=song.play();
+      if(p)p.catch(function(e){if(e.name!=="AbortError")fail()});
+    }else song.pause();
+  };
+});
+song.onplay=song.onpause=song.onended=icons;
+song.onloadedmetadata=song.ondurationchange=ready;
+song.onerror=fail;
+song.ontimeupdate=function(){
+  $("now").textContent=fmt(song.currentTime);
+  if(!seeking&&song.duration)seek.value=song.currentTime/song.duration*1000;
+};
+seek.oninput=function(){
+  seeking=true;
+  if(song.duration){song.currentTime=seek.value/1000*song.duration;$("now").textContent=fmt(song.currentTime)}
+};
+seek.onchange=seek.onblur=function(){seeking=false};
+icons();
+if(song.error)fail();else if(song.readyState>0)ready();
+
+/* reading progress and floating buttons */
+function update(){
+  var max=document.documentElement.scrollHeight-innerHeight;
+  $("progress").style.transform="scaleX("+(max>0?Math.min(1,scrollY/max):0)+")";
+  playerSeen=$("player").getBoundingClientRect().bottom>0;
+  mini.classList.toggle("on",opened&&!playerSeen);
+  $("top").classList.toggle("on",opened&&scrollY>innerHeight*.6);
+}
+addEventListener("scroll",update,{passive:true});
+addEventListener("resize",update);
+$("top").onclick=function(){scrollTo({top:0,behavior:reduced?"auto":"smooth"})};
+
+/* dust */
+if(!reduced){
+  var c=$("dust"),x=c.getContext("2d"),w,h,dots=[];
+  var size=function(){w=c.width=innerWidth;h=c.height=innerHeight};
+  size();addEventListener("resize",size);
+  for(var i=0;i<36;i++)dots.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.4,v:Math.random()*.18+.05,a:Math.random()*6});
+  (function draw(){
+    x.clearRect(0,0,w,h);
+    dots.forEach(function(d){
+      d.y-=d.v;d.a+=.008;d.x+=Math.sin(d.a)*.12;
+      if(d.y<-3){d.y=h+3;d.x=Math.random()*w}
+      x.fillStyle="rgba(216,190,135,"+(.2+Math.sin(d.a)*.12)+")";
+      x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+}
+})();
+</script>
+</body>
+</html>
